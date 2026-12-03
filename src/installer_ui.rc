@@ -1,0 +1,22 @@
+#include <windows.h>
+#include "resource.h"
+#pragma code_page(65001)
+
+// DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX |
+// WS_MAXIMIZEBOX | WS_THICKFRAME: the dialog is resizable, because a long installation path is
+// worth being able to read in full. The layout is recomputed in WM_SIZE.
+IDD_INSTALL DIALOGEX 0, 0, 372, 200
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_THICKFRAME
+CAPTION "NX 自动备份 3.4 — 安装"
+FONT 9, "Microsoft YaHei UI"
+BEGIN
+    LTEXT           "检测到以下 NX 安装。勾选要安装的版本，然后点「安装」。", -1, 12, 10, 348, 10
+    // WS_CHILD 0x40000000 | WS_VISIBLE 0x10000000 | WS_BORDER 0x00800000 | WS_VSCROLL 0x00200000
+    // | WS_TABSTOP 0x00010000 | LVS_REPORT 0x0001 | LVS_SINGLESEL 0x0004 | LVS_SHOWSELALWAYS 0x0008
+    CONTROL         "", IDC_INSTALL_LIST, "SysListView32", 0x50A1000D, 12, 24, 348, 116
+    LTEXT           "", IDC_INSTALL_HINT, 12, 146, 348, 20
+    PUSHBUTTON      "重新检测 (&R)", IDC_INSTALL_RESCAN, 12, 174, 66, 16
+    PUSHBUTTON      "安装 (&I)", IDC_INSTALL_GO, 168, 174, 60, 16, BS_DEFPUSHBUTTON
+    PUSHBUTTON      "卸载 (&U)", IDC_INSTALL_REMOVE, 234, 174, 60, 16
+    PUSHBUTTON      "关闭", IDCANCEL, 300, 174, 60, 16
+END

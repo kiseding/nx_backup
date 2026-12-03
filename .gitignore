@@ -1,0 +1,21 @@
+# Build output
+.build/
+*.obj
+*.res
+*.lib
+*.exp
+*.pdb
+*.ilk
+
+# Built binaries: the .dll and the setup .exe are never committed.
+# release/startup/NxPartBackup.men is hand-written and is tracked, so it is
+# un-ignored explicitly below.
+release/*.exe
+release/*/*.dll
+!release/startup/NxPartBackup.men
+
+# Packaged releases are published as GitHub Releases, not committed.
+outputs/
+
+# Local tool state, not part of the project.
+.workbuddy/

@@ -1,0 +1,29 @@
+#include <windows.h>
+#include "resource.h"
+#pragma code_page(65001)
+
+IDD_NXBACKUP DIALOGEX 0, 0, 330, 208
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "NX 自动备份 3.4（导出部件）"
+FONT 9, "Microsoft YaHei UI"
+BEGIN
+    CONTROL         "启用定时备份 (&E)", IDC_ENABLED, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 12, 10, 150, 13
+    LTEXT           "间隔（分钟）(&I)", -1, 12, 30, 75, 12
+    EDITTEXT        IDC_MINUTES, 94, 28, 44, 14, ES_NUMBER | ES_AUTOHSCROLL
+    LTEXT           "1–1440", -1, 143, 30, 44, 12
+    LTEXT           "保留天数", -1, 194, 30, 40, 12
+    EDITTEXT        IDC_KEEP_DAYS, 236, 28, 34, 14, ES_NUMBER | ES_AUTOHSCROLL
+    LTEXT           "1–3650", -1, 274, 30, 34, 12
+    LTEXT           "备份目录 (&D)", -1, 12, 53, 83, 11
+    EDITTEXT        IDC_ROOT, 12, 66, 249, 15, ES_AUTOHSCROLL
+    PUSHBUTTON      "浏览… (&B)", IDC_BROWSE, 266, 66, 52, 15
+    LTEXT           "备份方式：文件 > 导出 > 部件：「新的」/ 所有对象 / 保留所有参数 / 复制被引用项。\n每一天一个文件夹，每个图档只保留最后一版（同名覆盖）。原图档不保存、不改写，Ctrl+Z 撤回不受影响。\n没改动过的图档直接沿用上一版，不会重复导出；每次自动备份前 3 秒弹 Windows 通知提醒，然后才开始。", IDC_MODE_NOTE, 12, 86, 306, 34
+    GROUPBOX        "备份状态", -1, 12, 122, 306, 52
+    LTEXT           "", IDC_SCHEDULE, 20, 135, 290, 12
+    LTEXT           "", IDC_STATUS, 20, 150, 290, 19
+    PUSHBUTTON      "查看日志 (&L)", IDC_OPEN_LOG, 12, 184, 59, 16
+    PUSHBUTTON      "打开最近批次", IDC_OPEN_BATCH, 76, 184, 67, 16
+    PUSHBUTTON      "立即备份 (&R)", IDC_RUN, 150, 184, 62, 16
+    DEFPUSHBUTTON   "确定", IDOK, 222, 184, 44, 16
+    PUSHBUTTON      "取消", IDCANCEL, 274, 184, 44, 16
+END
