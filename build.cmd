@@ -36,7 +36,7 @@ if not exist "%OUT%\." exit /b 2
 pushd "%OBJ%" || exit /b 2
 
 set "CFLAGS=/nologo /EHsc /std:c++14 /utf-8 /W4 /O2 /MT /DUNICODE /D_UNICODE /D_WIN32_WINNT=0x0600 /DWINVER=0x0600"
-rc.exe /nologo /fo backup_ui.res "%PROJECT%src\backup_ui.rc"
+rc.exe /nologo /i "%PROJECT%src" /fo backup_ui.res "%PROJECT%src\backup_ui.rc"
 if errorlevel 1 goto failed
 if /i "%~2"=="test" goto test
 cl.exe %CFLAGS% /I"%SDK%" /c "%PROJECT%src\backup_core.cpp" "%PROJECT%src\nx_part_backup.cpp"
@@ -60,7 +60,7 @@ if /i "%~2"=="sign" (
 copy /y NxPartBackup.dll "%OUT%\NxPartBackup.dll" >nul
 if errorlevel 1 goto failed
 echo Building the installer...
-rc.exe /nologo /fo installer_ui.res "%PROJECT%src\installer_ui.rc"
+rc.exe /nologo /i "%PROJECT%src" /fo installer_ui.res "%PROJECT%src\installer_ui.rc"
 if errorlevel 1 goto failed
 cl.exe %CFLAGS% /I"%SDK%" /c "%PROJECT%src\installer.cpp"
 if errorlevel 1 goto failed

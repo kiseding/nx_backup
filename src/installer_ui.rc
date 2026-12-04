@@ -2,12 +2,16 @@
 #include "resource.h"
 #pragma code_page(65001)
 
+// Ask Windows for elevation at launch. Without this, writing into the NX installation under
+// Program Files fails with ERROR_ACCESS_DENIED after the user has already picked a version.
+1 RT_MANIFEST "installer.manifest"
+
 // DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX |
 // WS_MAXIMIZEBOX | WS_THICKFRAME: the dialog is resizable, because a long installation path is
 // worth being able to read in full. The layout is recomputed in WM_SIZE.
 IDD_INSTALL DIALOGEX 0, 0, 372, 200
 STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_THICKFRAME
-CAPTION "NX 自动备份 3.5 — 安装"
+CAPTION "NX 自动备份 3.6 — 安装"
 FONT 9, "Microsoft YaHei UI"
 BEGIN
     LTEXT           "检测到以下 NX 安装。勾选要安装的版本，然后点「安装」。", -1, 12, 10, 348, 10

@@ -50,7 +50,7 @@
 namespace {
 
 const wchar_t kTitle[] = L"NX 自动备份 — 安装";
-const wchar_t kVersionText[] = L"3.5";
+const wchar_t kVersionText[] = L"3.6";
 const wchar_t kMarker[] = L"# ==== NX Part Backup (managed block, do not edit) ====";
 const wchar_t kMarkerEnd[] = L"# ==== end of NX Part Backup block ====";
 const wchar_t kWrapName[] = L"nxpartbackup_custom_dirs.dat";
@@ -145,19 +145,43 @@ bool ReadFileBytes(const std::wstring& path, std::string& data) {
 // NX reads these files in the OEM code page. They are pure ASCII apart from comments, and the
 // plug-in path may contain non-ASCII characters, so bytes are copied through unchanged and paths
 // are written with the ANSI code page exactly like the rest of the file.
-bool WriteFileBytes(const std::wstring& path, const std::string& data) {
+//
+// A stock NX can ship ugii_env.dat with the read-only attribute set. CreateFileW(CREATE_ALWAYS)
+// then fails with ERROR_ACCESS_DENIED even for an elevated process, so clear the attribute first
+// and put it back afterwards. The optional error output keeps the real Win32 code alive until the
+// caller formats the failure message.
+bool WriteFileBytes(const std::wstring& path, const std::string& data, DWORD* error = NULL) {
+    if (error) *error = ERROR_SUCCESS;
+    DWORD attributes = GetFileAttributesW(path.c_str());
+    bool restoreReadOnly = false;
+    if (attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_READONLY)) {
+        restoreReadOnly = SetFileAttributesW(path.c_str(), attributes & ~FILE_ATTRIBUTE_READONLY) != 0;
+    }
+
     HANDLE file = CreateFileW(path.c_str(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS,
                               FILE_ATTRIBUTE_NORMAL, NULL);
-    if (file == INVALID_HANDLE_VALUE) return false;
+    if (file == INVALID_HANDLE_VALUE) {
+        const DWORD last = GetLastError();
+        if (error) *error = last;
+        if (restoreReadOnly) SetFileAttributesW(path.c_str(), attributes);
+        return false;
+    }
     size_t done = 0;
     while (done < data.size()) {
         DWORD wrote = 0;
         const DWORD want = static_cast<DWORD>(data.size() - done);
-        if (!WriteFile(file, &data[done], want, &wrote, NULL) || !wrote) { CloseHandle(file); return false; }
+        if (!WriteFile(file, &data[done], want, &wrote, NULL) || !wrote) {
+            const DWORD last = GetLastError();
+            if (error) *error = last;
+            CloseHandle(file);
+            if (restoreReadOnly) SetFileAttributesW(path.c_str(), attributes);
+            return false;
+        }
         done += wrote;
     }
     FlushFileBuffers(file);
     CloseHandle(file);
+    if (restoreReadOnly) SetFileAttributesW(path.c_str(), attributes);
     return true;
 }
 
@@ -696,9 +720,11 @@ Outcome InstallInto(const std::wstring& root) {
     // The plug-in's own folder, which holds startup\NxPartBackup.men. NX scans <custom dir>\startup
     // for menu files, which is exactly the layout the install created.
     wrapper += Narrow(target) + "\r\n";
-    if (!WriteFileBytes(wrapPath, wrapper)) {
-        result.denied = GetLastError() == ERROR_ACCESS_DENIED;
-        result.message = L"无法写入菜单目录文件：\n" + wrapPath + L"\n\n可能是权限不足。";
+    DWORD writeError = ERROR_SUCCESS;
+    if (!WriteFileBytes(wrapPath, wrapper, &writeError)) {
+        result.denied = writeError == ERROR_ACCESS_DENIED;
+        result.message = L"无法写入菜单目录文件：\n" + wrapPath + L"\n\n可能是权限不足或文件被占用（错误码 " +
+                         std::to_wstring(writeError) + L"）。";
         return result;
     }
 
@@ -711,9 +737,10 @@ Outcome InstallInto(const std::wstring& root) {
 
     const std::string updated = JoinLines(document);
     result.changed = updated != original;
-    if (result.changed && !WriteFileBytes(EnvPath(root), updated)) {
-        result.denied = GetLastError() == ERROR_ACCESS_DENIED;
-        result.message = L"无法写入 NX 环境文件：\n" + EnvPath(root) + L"\n\n可能是权限不足。";
+    if (result.changed && !WriteFileBytes(EnvPath(root), updated, &writeError)) {
+        result.denied = writeError == ERROR_ACCESS_DENIED;
+        result.message = L"无法写入 NX 环境文件：\n" + EnvPath(root) +
+                         L"\n\n可能是权限不足或文件被占用（错误码 " + std::to_wstring(writeError) + L"）。";
         return result;
     }
     result.ok = true;
@@ -759,9 +786,11 @@ Outcome UninstallFrom(const std::wstring& root) {
 
     if (hadBlock) {
         const std::string updated = JoinLines(document);
-        if (!WriteFileBytes(EnvPath(root), updated)) {
-            result.denied = GetLastError() == ERROR_ACCESS_DENIED;
-            result.message = L"无法写入 NX 环境文件，这个版本没有卸载成功：\n" + EnvPath(root);
+        DWORD unlinkError = ERROR_SUCCESS;
+        if (!WriteFileBytes(EnvPath(root), updated, &unlinkError)) {
+            result.denied = unlinkError == ERROR_ACCESS_DENIED;
+            result.message = L"无法写入 NX 环境文件，这个版本没有卸载成功：\n" + EnvPath(root) +
+                             L"\n（错误码 " + std::to_wstring(unlinkError) + L"）";
             return result;
         }
     }
