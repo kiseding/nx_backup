@@ -50,7 +50,7 @@
 namespace {
 
 const wchar_t kTitle[] = L"NX 自动备份 — 安装";
-const wchar_t kVersionText[] = L"3.4";
+const wchar_t kVersionText[] = L"3.5";
 const wchar_t kMarker[] = L"# ==== NX Part Backup (managed block, do not edit) ====";
 const wchar_t kMarkerEnd[] = L"# ==== end of NX Part Backup block ====";
 const wchar_t kWrapName[] = L"nxpartbackup_custom_dirs.dat";
@@ -249,14 +249,16 @@ bool HasEnvFile(const std::wstring& root) {
 }
 
 bool HasSdk(const std::wstring& root) {
+    // Only a hint now. Many perfectly usable NX installs (notably NX 12) omit the Open C headers,
+    // so uf.h must never be a prerequisite for installing the runtime plug-in.
     return Exists(Join(Join(root, L"UGOPEN"), L"uf.h"));
 }
 
 bool LooksLikeNx(const std::wstring& root) {
     if (!HasEnvFile(root)) return false;
-    // A real installation launches through NXBIN\ugraf.exe (older releases: UGII\ugraf.exe) and
-    // ships the Open C SDK. Requiring one of those keeps the installer from scribbling into an
-    // unrelated folder that merely happens to contain a UGII subdirectory.
+    // A real installation launches through NXBIN\ugraf.exe (older releases: UGII\ugraf.exe).
+    // The SDK is optional: requiring UGOPEN\uf.h here rejected normal NX 12 installs that simply
+    // did not have the development component selected.
     return Exists(Join(Join(root, L"NXBIN"), L"ugraf.exe")) ||
            Exists(Join(Join(root, L"UGII"), L"ugraf.exe")) || HasSdk(root);
 }
@@ -630,8 +632,8 @@ Outcome InstallInto(const std::wstring& root) {
         result.message = L"找不到 NX 环境文件：\n" + EnvPath(root);
         return result;
     }
-    if (!HasSdk(root)) {
-        result.message = L"这个目录不像 NX 安装目录（找不到 UGOPEN\\uf.h）：\n" + root;
+    if (!LooksLikeNx(root)) {
+        result.message = L"这个目录不像 NX 安装目录（找不到 UGII\\ugii_env.dat，或缺少 NXBIN\\ugraf.exe / UGII\\ugraf.exe）：\n" + root;
         return result;
     }
 
@@ -1151,7 +1153,7 @@ int ReportStatus(const std::wstring& only) {
         if (state.customDirs) text += L"    菜单目录：已加入\n";
     }
     if (!only.empty() && !LooksLikeNx(targets[0].root)) {
-        text += L"\n注意：这个目录不像 NX 安装目录（没有 UGII\\ugii_env.dat）。";
+        text += L"\n注意：这个目录不像 NX 安装目录（缺少 UGII\\ugii_env.dat 或 NXBIN\\ugraf.exe / UGII\\ugraf.exe）。";
     }
     Info(text);
     return 0;

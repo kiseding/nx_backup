@@ -675,7 +675,7 @@ void SchedulerTests(const std::wstring& root, const std::wstring& first, const s
     Check(g->last.state == ManagedMode, "Teamcenter mock rejection");
     fakeManaged = false;
     const std::string log = Bytes(Join(config, L"backup.log"));
-    Check(log.find("NX Part Backup 3.4") != std::string::npos && log.find("[scheduler]") != std::string::npos &&
+    Check(log.find("NX Part Backup 3.5") != std::string::npos && log.find("[scheduler]") != std::string::npos &&
           log.find("[menu]") != std::string::npos && log.find("[settings]") != std::string::npos &&
           log.find("[manual]") != std::string::npos && log.find("[export]") == std::string::npos,
           "log records startup, scheduler, menu, settings and manual outcome");

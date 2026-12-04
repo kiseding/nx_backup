@@ -874,7 +874,7 @@ DWORD Start() {
     state->logDirectory = SettingsDirectory();
     state->configError = LoadSettings(state->logDirectory, state->settings);
     LoadState(state->logDirectory, state->lastState);
-    LogEvent(state->logDirectory, L"[startup] NX Part Backup 3.4 已启动（导出部件方式，每日一个文件夹、每图档保留最后一版）；" +
+    LogEvent(state->logDirectory, L"[startup] NX Part Backup 3.5 已启动（导出部件方式，每日一个文件夹、每图档保留最后一版）；" +
              SettingsText(state->settings));
     if (state->configError) LogEvent(state->logDirectory, L"[startup] 配置读取失败，Windows 错误 " + std::to_wstring(state->configError));
     state->timerError = CreateSchedulerTimer(*state);

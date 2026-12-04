@@ -5,7 +5,7 @@ never dispatched and no round ever started. This probe pumps the message queue i
 what an interactive NX does for a living.
 
 Checks, in order:
-  1. the shipped DLL starts its scheduler and logs the 3.4 banner
+  1. the shipped DLL starts its scheduler and logs the version banner
   2. a scheduled round raises [notice] before it exports anything
   3. the first archive line follows the notice by roughly the announced delay
   4. the archive really lands in the dated folder
